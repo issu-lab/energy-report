@@ -2,6 +2,11 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.3 - 2026-12-03
+
+- Updated the email report layout and added a consumption color scale from green to violet.
+- Allowed existing instances to send email reports without a standard notification destination.
+
 ## 1.1.2 - 2026-12-03
 
 - Fixed SMTP delivery from test notifications and the send-or-resend button by passing recipient entity IDs through Home Assistant's service data contract.
