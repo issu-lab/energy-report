@@ -5,6 +5,7 @@ All notable changes to Energy Report are documented here.
 ## 1.1.2 - 2026-12-03
 
 - Fixed SMTP delivery from test notifications and the send-or-resend button by passing recipient entity IDs through Home Assistant's service data contract.
+- Slightly enlarged the integration icon to remove the source image's black corner edges in Home Assistant.
 
 ## 1.1.1 - 2026-12-03
 

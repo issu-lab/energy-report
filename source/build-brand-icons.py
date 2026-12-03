@@ -15,10 +15,19 @@ OUTPUTS = {
     ROOT / "custom_components" / "energy_report" / "brand" / "icon.png": 256,
     ROOT / "custom_components" / "energy_report" / "brand" / "icon@2x.png": 512,
 }
+ICON_CROP = 128
 
 
 def main() -> None:
     image = Image.open(SOURCE).convert("RGB")
+    image = image.crop(
+        (
+            ICON_CROP,
+            ICON_CROP,
+            image.width - ICON_CROP,
+            image.height - ICON_CROP,
+        )
+    )
     for path, size in OUTPUTS.items():
         resized = image.resize((size, size), Image.Resampling.LANCZOS)
         resized.save(path, "PNG", optimize=True, compress_level=9)
