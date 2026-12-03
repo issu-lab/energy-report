@@ -282,7 +282,7 @@ class ArchiveAndReportTests(unittest.TestCase):
         self.assertIn("Giu", rendered.html)
         self.assertIn("Lug", rendered.html)
         self.assertIn("Costo energia stimato", rendered.html)
-        self.assertIn("#F800FF", rendered.html)
+        self.assertIn("linear-gradient(135deg,#332048 0%,#7130a0 58%,#b43792 100%)", rendered.html)
         self.assertIn("issu-lab-wordmark-nodus-magenta-high-resolution.png", rendered.html)
         self.assertIn("https://github.com/issu-lab/energy-report", rendered.html)
 

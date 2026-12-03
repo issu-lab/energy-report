@@ -232,9 +232,9 @@ def _render_monthly_html(
     return f"""
 <div style="margin:0;padding:24px 8px;background:#f3f0f5;font-family:Arial,Helvetica,sans-serif;color:#252232;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;">
-    <tr><td style="padding:28px 30px 24px;color:#ffffff;background:#151923;border-top:6px solid #F800FF;">
+    <tr><td bgcolor="#7130a0" style="padding:28px 30px 24px;color:#ffffff;background-color:#7130a0;background-image:linear-gradient(135deg,#332048 0%,#7130a0 58%,#b43792 100%);">
       <table role="presentation" width="100%"><tr><td style="color:#ffffff;font-size:14px;font-weight:bold;">◔ ENERGY REPORT</td><td style="color:#ffffff;text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong style="color:#ffffff;">{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
-      <h1 style="margin:30px 0 5px;font-size:25px;line-height:1.25;">{labels['heading']}</h1>
+      <h1 style="margin:34px 0 5px;color:#ffffff;font-size:24px;line-height:1.2;font-weight:500;">{labels['heading']}</h1>
       <p style="margin:0;font-size:14px;opacity:.85;">{labels['summary']} · {escape(name)}</p>
     </td></tr>
     <tr><td style="padding:28px 30px 30px;">
