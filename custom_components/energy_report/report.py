@@ -109,6 +109,20 @@ def render_monthly_report(
     )
 
 
+def _consumption_color(value: float, minimum: float, maximum: float) -> str:
+    """Interpolate green through amber and red to violet across the period."""
+    palette = ((30, 147, 84), (229, 176, 39), (224, 67, 80), (155, 0, 159))
+    if minimum == maximum:
+        return "#1e9354"
+    position = (value - minimum) / (maximum - minimum) * (len(palette) - 1)
+    index = min(int(position), len(palette) - 2)
+    fraction = position - index
+    return "#" + "".join(
+        f"{round(start + (end - start) * fraction):02x}"
+        for start, end in zip(palette[index], palette[index + 1])
+    )
+
+
 def _render_monthly_html(
     name: str,
     record: MonthRecord,
@@ -177,13 +191,14 @@ def _render_monthly_html(
         (item for item in history if item.year == record.year and item.month <= record.month),
         key=lambda item: item.month,
     )
-    maximum = max((item.total_kwh for item in ordered), default=1.0) or 1.0
+    minimum = min((item.total_kwh for item in ordered), default=0.0)
+    maximum = max((item.total_kwh for item in ordered), default=0.0)
     chart_rows = "".join(
         (
             '<tr><td style="width:36px;padding:4px 8px 4px 0;color:#6f6878;font-size:12px;">'
             f"{months[item.month - 1]}</td>"
             '<td style="padding:4px 8px;"><div style="height:9px;background:#eee9f2;border-radius:8px;overflow:hidden;">'
-            f'<div style="width:{item.total_kwh / maximum * 100:.1f}%;height:9px;background:#F800FF;border-radius:8px;"></div>'
+            f'<div style="width:{item.total_kwh / (maximum or 1.0) * 100:.1f}%;height:9px;background-color:{_consumption_color(item.total_kwh, minimum, maximum)};border-radius:8px;"></div>'
             '</div></td><td style="width:74px;padding:4px 0 4px 8px;text-align:right;color:#514a59;font-size:12px;">'
             f"{item.total_kwh:.2f}</td></tr>"
         )
@@ -218,17 +233,17 @@ def _render_monthly_html(
 <div style="margin:0;padding:24px 8px;background:#f3f0f5;font-family:Arial,Helvetica,sans-serif;color:#252232;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;">
     <tr><td style="padding:28px 30px 24px;color:#ffffff;background:#151923;border-top:6px solid #F800FF;">
-      <table role="presentation" width="100%"><tr><td style="font-size:16px;font-weight:bold;">◔ ENERGY REPORT</td><td style="text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong>{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
+      <table role="presentation" width="100%"><tr><td style="color:#ffffff;font-size:14px;font-weight:bold;">◔ ENERGY REPORT</td><td style="color:#ffffff;text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong style="color:#ffffff;">{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
       <h1 style="margin:30px 0 5px;font-size:25px;line-height:1.25;">{labels['heading']}</h1>
       <p style="margin:0;font-size:14px;opacity:.85;">{labels['summary']} · {escape(name)}</p>
     </td></tr>
     <tr><td style="padding:28px 30px 30px;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
         <td width="48%" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
-          <div style="font-size:12px;color:#6f6878;">{labels['energy']}</div><div style="margin-top:7px;font-size:27px;font-weight:bold;">{record.total_kwh:.2f} kWh</div><div style="margin-top:6px;color:#9B009F;font-size:12px;">{comparison}</div>
+          <div style="font-size:12px;color:#6f6878;">{labels['energy']}</div><div style="margin-top:7px;font-size:23px;font-weight:bold;">{record.total_kwh:.2f}&nbsp;<span style="font-size:12px;">kWh</span></div><div style="margin-top:6px;color:#9B009F;font-size:12px;">{comparison}</div>
         </td><td width="4%"></td>
         <td width="48%" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
-          <div style="font-size:12px;color:#6f6878;">{labels['cost']}</div><div style="margin-top:7px;font-size:27px;font-weight:bold;">{record.cost:.2f} {escape(record.currency)}</div><div style="margin-top:6px;color:#9B009F;font-size:12px;">{labels['tariff']} {record.tariff_per_kwh:.4f} {escape(record.currency)}/kWh</div>
+          <div style="font-size:12px;color:#6f6878;">{labels['cost']}</div><div style="margin-top:7px;font-size:23px;font-weight:bold;">{record.cost:.2f}&nbsp;<span style="font-size:12px;">{escape(record.currency)}</span></div><div style="margin-top:6px;color:#9B009F;font-size:12px;">{labels['tariff']} {record.tariff_per_kwh:.4f} {escape(record.currency)}/kWh</div>
         </td>
       </tr></table>
       <h2 style="margin:28px 0 4px;font-size:17px;">{labels['trend']}</h2><p style="margin:0 0 14px;color:#766f7d;font-size:12px;">{labels['trend_note']}</p>
