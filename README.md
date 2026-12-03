@@ -24,9 +24,9 @@ Energy Report creates a resilient energy ledger from an existing cumulative ener
 | **Recommended for production** | ✅ Yes |
 | **Setup difficulty** | 🟢 Beginner |
 | **Documentation** | ✅ Complete |
-| **Current version** | `1.0.4` |
+| **Current version** | `1.1.0` |
 | **Minimum Home Assistant** | 2026.11.0 |
-| **Local tests** | ✅ 35 tests |
+| **Local tests** | ✅ 41 tests |
 | **Import and export validation** | ✅ Complete |
 | **Notification validation** | ✅ Complete |
 | **Multi-instance validation** | ✅ Complete |
@@ -63,14 +63,15 @@ The integration consumes existing Home Assistant sensor entities. It does not co
 - 📊 Current month, previous month and current year entities.
 - 💶 Modifiable tariff, current cost and month-end projections.
 - 📬 One selectable Home Assistant notification entity or group per instance.
-- 🔁 Native button to send or resend the latest closed monthly report, including imported history.
+- ✉️ Optional graphical HTML email report to one or more SMTP recipients.
+- 🔁 Native button to send or resend the latest closed monthly report through every configured channel, including imported history.
 - 🗂️ Atomic annual CSV archives with a documented public schema.
 - 📥 Native CSV upload with transactional preview and explicit conflict handling.
 - 🩺 Native diagnostics with measured, reconstructed and incomplete data quality.
 - 🌍 English and Italian UI translations.
 - 📦 Home Assistant Marketplace-ready repository layout.
 
-Energy Report intentionally handles positive consumption only. Solar production, grid export, batteries, time-of-use tariffs, fixed charges and cross-instance aggregation are not part of version 1.0.4.
+Energy Report intentionally handles positive consumption only. Solar production, grid export, batteries, time-of-use tariffs, fixed charges and cross-instance aggregation are not part of version 1.1.0.
 
 ---
 
@@ -121,7 +122,11 @@ Unknown, unavailable, non-numeric, non-finite and negative readings never enter 
 
 ### 3. Cost and reporting
 
-Enter the tariff per kWh and select one existing `notify` entity. A Home Assistant notification group can be selected as one destination. Energy Report can send a clearly labelled test notification before completing setup.
+Enter the tariff per kWh and select one existing `notify` entity. A Home Assistant notification group can be selected as one destination.
+
+Email is optional. Configure the SMTP integration in Home Assistant first and add every intended email address as a recipient. Energy Report then presents those SMTP recipient entities in a multiple-selection field; this avoids duplicating SMTP credentials or accepting unchecked free-text addresses. The same report can be sent independently to one or more recipients.
+
+Energy Report can send a clearly labelled test through the standard notification channel and every selected email recipient before completing setup.
 
 The initial wizard intentionally keeps plausibility, timeout and scheduling values out of the main path. They remain available from the integration's **Configure** action.
 
@@ -204,6 +209,8 @@ Storage and CSV finalization happen before external notification delivery. A del
 
 Notification text automatically follows the language configured in Home Assistant. English is used as the fallback when a translation is unavailable.
 
+When SMTP recipients are selected, the same monthly close also produces a responsive HTML email. It contains the monthly consumption and estimated energy cost, comparison with the previous month, a year-to-date consumption chart, annual total and average, coverage and reconstruction details, and warnings only when relevant. The email always includes a plain-text fallback. Its cost is explicitly an energy-only estimate and not a supplier invoice.
+
 Example compact report:
 
 ```text
@@ -219,7 +226,7 @@ Example compact report:
 
 Reconstructed consumption appears only when present. Coverage problems, unquantified gaps and excluded increments are placed after tariff and total cost as explicit warnings.
 
-The **Send or resend latest report** button uses the newest consolidated record, including an imported closed month. It does not recalculate the month, change storage or duplicate CSV rows. Import itself never sends notifications automatically.
+The **Send or resend latest report** button uses the newest consolidated record, including an imported closed month, and delivers it through the standard notification destination plus all configured SMTP recipients. It does not recalculate the month, change storage or duplicate CSV rows. Import itself never sends notifications automatically.
 
 ---
 

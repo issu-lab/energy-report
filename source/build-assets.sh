@@ -15,3 +15,4 @@ render() {
 render energy-report-banner-light 5120 1280
 render energy-report-banner-dark 5120 1280
 render energy-report-social-preview 1280 640
+python3 "$source_dir/build-brand-icons.py"

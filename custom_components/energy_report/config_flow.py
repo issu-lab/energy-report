@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .archive import ArchiveError, ImportPreview
 from .const import (
+    CONF_EMAIL_TARGETS,
     CONF_ENERGY_SENSOR,
     CONF_INSTANCE_ID,
     CONF_NAME,
@@ -30,6 +31,7 @@ from .const import (
     MODE_ENERGY,
     MODE_POWER,
     OPT_AUTO_ACCEPT_TOLERANCE_KWH,
+    OPT_EMAIL_TARGETS,
     OPT_MAX_POWER_KW,
     OPT_NOTIFICATION_TARGET,
     OPT_REPORT_HOUR,
@@ -48,6 +50,16 @@ def _entity_selector() -> selector.EntitySelector:
 
 def _notification_selector() -> selector.EntitySelector:
     return selector.EntitySelector(selector.EntitySelectorConfig(domain="notify"))
+
+
+def _email_selector() -> selector.EntitySelector:
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(
+            domain="notify",
+            integration="smtp",
+            multiple=True,
+        )
+    )
 
 
 def _number(minimum: float, maximum: float, step: float = 0.1):
@@ -116,15 +128,20 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             target = user_input[CONF_NOTIFICATION_TARGET]
             if not self._notification_target_exists(target):
                 errors[CONF_NOTIFICATION_TARGET] = "notification_target_not_found"
+            email_targets = user_input.get(CONF_EMAIL_TARGETS, [])
+            if email_targets and not self._notification_targets_exist(email_targets):
+                errors[CONF_EMAIL_TARGETS] = "email_targets_not_found"
             else:
-                self._data.update(user_input)
-                return await self.async_step_test_notification()
+                if not errors:
+                    self._data.update(user_input)
+                    return await self.async_step_test_notification()
         return self.async_show_form(
             step_id="reporting",
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_TARIFF, default=DEFAULT_TARIFF): _number(0, 10, 0.001),
                     vol.Required(CONF_NOTIFICATION_TARGET): _notification_selector(),
+                    vol.Optional(CONF_EMAIL_TARGETS, default=[]): _email_selector(),
                 }
             ),
             errors=errors,
@@ -148,6 +165,21 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         },
                         blocking=True,
                     )
+                    email_targets = self._data.get(CONF_EMAIL_TARGETS, [])
+                    if email_targets:
+                        if not self.hass.services.has_service("smtp", "send_message"):
+                            raise ValueError("smtp_send_message_not_found")
+                        await self.hass.services.async_call(
+                            "smtp",
+                            "send_message",
+                            {
+                                "title": rendered.title,
+                                "message": rendered.message,
+                                "html": rendered.html,
+                            },
+                            target={"entity_id": email_targets},
+                            blocking=True,
+                        )
                 except Exception:
                     errors["base"] = "notification_test_failed"
             if not errors:
@@ -234,6 +266,11 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return (
             self.hass.states.get(entity_id) is not None
             or registry.async_get(entity_id) is not None
+        )
+
+    def _notification_targets_exist(self, entity_ids: list[str]) -> bool:
+        return bool(entity_ids) and all(
+            self._notification_target_exists(entity_id) for entity_id in entity_ids
         )
 
     @staticmethod
@@ -371,8 +408,14 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
                 self, target
             ):
                 errors[OPT_NOTIFICATION_TARGET] = "notification_target_not_found"
+            email_targets = user_input.get(OPT_EMAIL_TARGETS, [])
+            if email_targets and not EnergyReportConfigFlow._notification_targets_exist(
+                self, email_targets
+            ):
+                errors[OPT_EMAIL_TARGETS] = "email_targets_not_found"
             else:
-                return self.async_create_entry(title="", data=user_input)
+                if not errors:
+                    return self.async_create_entry(title="", data=user_input)
         current_target = self.config_entry.options.get(
             OPT_NOTIFICATION_TARGET,
             self.config_entry.data.get(CONF_NOTIFICATION_TARGET),
@@ -382,11 +425,19 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
             if current_target
             else vol.Required(OPT_NOTIFICATION_TARGET)
         )
+        current_email_targets = self.config_entry.options.get(
+            OPT_EMAIL_TARGETS,
+            self.config_entry.data.get(CONF_EMAIL_TARGETS, []),
+        )
         return self.async_show_form(
             step_id="settings",
             data_schema=vol.Schema(
                 {
                     notification_key: _notification_selector(),
+                    vol.Optional(
+                        OPT_EMAIL_TARGETS,
+                        default=current_email_targets,
+                    ): _email_selector(),
                     vol.Required(
                         OPT_MAX_POWER_KW,
                         default=self._current(OPT_MAX_POWER_KW),

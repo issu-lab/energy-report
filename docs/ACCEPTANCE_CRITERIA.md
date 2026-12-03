@@ -41,8 +41,10 @@ The current release is acceptable only when all applicable checks pass.
 - Source selectors reject incompatible metadata.
 - Reconfigure explicitly replaces sources and establishes new baselines.
 - One available notification entity or group is selectable and testable.
+- Zero or more available SMTP recipient entities are selectable and testable without storing SMTP credentials.
 - Monthly report is compact and exposes reconstructed or incomplete data.
-- Send/resend uses the newest closed record, including imported history, and does not touch the archive.
+- HTML email includes monthly comparison, year-to-date chart, energy-only cost wording, data quality and a plain-text fallback.
+- Send/resend uses the newest closed record, including imported history, delivers every configured channel and does not touch the archive.
 - Failure creates a persistent notification and diagnostic evidence.
 - Diagnostics contain no notification target or source entity IDs.
 

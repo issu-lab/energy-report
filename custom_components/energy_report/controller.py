@@ -25,6 +25,7 @@ from homeassistant.util import dt as dt_util
 from .archive import CsvArchive, ImportPreview
 from .const import (
     ANOMALY_ISSUE_PREFIX,
+    CONF_EMAIL_TARGETS,
     CONF_ENERGY_SENSOR,
     CONF_INSTANCE_ID,
     CONF_NAME,
@@ -40,6 +41,7 @@ from .const import (
     MODE_ENERGY,
     MODE_POWER,
     OPT_AUTO_ACCEPT_TOLERANCE_KWH,
+    OPT_EMAIL_TARGETS,
     OPT_MAX_POWER_KW,
     OPT_NOTIFICATION_SERVICE,
     OPT_NOTIFICATION_TARGET,
@@ -386,14 +388,22 @@ class EnergyReportController:
             return True
         previous = self.state.months.get(self._previous_key(record))
         annual = sum(
-            item.total_kwh for item in self.state.months.values() if item.year == record.year
+            item.total_kwh
+            for item in self.state.months.values()
+            if item.year == record.year and item.month <= record.month
         )
+        history = [
+            item
+            for item in self.state.months.values()
+            if item.year == record.year and item.month <= record.month
+        ]
         rendered = render_monthly_report(
             self.name,
             record,
             previous,
             annual,
             self.hass.config.language,
+            history,
         )
         now = dt_util.now().isoformat()
         if not resend:
@@ -401,7 +411,9 @@ class EnergyReportController:
             # duplicate monthly messages after a crash; manual resend remains available.
             record.notification_sent_at = now
             await self._async_save()
-        success = await self.async_send_notification(rendered)
+        notification_success = await self.async_send_notification(rendered)
+        email_success = await self.async_send_email(rendered)
+        success = notification_success and email_success
         if success:
             self.state.last_notification_at = now
             self.state.last_notification_error = None
@@ -468,13 +480,54 @@ class EnergyReportController:
             )
             return False
 
+    async def async_send_email(
+        self,
+        rendered: RenderedReport,
+        targets_override: list[str] | None = None,
+    ) -> bool:
+        targets = targets_override
+        if targets is None:
+            targets = self.entry.options.get(
+                OPT_EMAIL_TARGETS,
+                self.entry.data.get(CONF_EMAIL_TARGETS, []),
+            )
+        if not targets:
+            return True
+        try:
+            if not self.hass.services.has_service("smtp", "send_message"):
+                raise ValueError("smtp_send_message_not_found")
+            await self.hass.services.async_call(
+                "smtp",
+                "send_message",
+                {
+                    "title": rendered.title,
+                    "message": rendered.message,
+                    "html": rendered.html,
+                },
+                target={"entity_id": targets},
+                blocking=True,
+            )
+            return True
+        except Exception as err:
+            _LOGGER.warning("Energy Report email failed: %s", err)
+            self.state.last_notification_error = f"email: {err}"
+            persistent_notification.async_create(
+                self.hass,
+                rendered.message,
+                title=f"{rendered.title} · Email failed",
+                notification_id=f"energy_report_email_{self.entry.entry_id}",
+            )
+            return False
+
     async def async_send_test_notification(self, target: str | None = None) -> bool:
         from .report import render_test_report
 
-        return await self.async_send_notification(
-            render_test_report(self.name, self.hass.config.language),
-            target_override=target,
+        rendered = render_test_report(self.name, self.hass.config.language)
+        notification_success = await self.async_send_notification(
+            rendered, target_override=target
         )
+        email_success = await self.async_send_email(rendered)
+        return notification_success and email_success
 
     async def async_resend_last_report(self) -> bool:
         report_key = self.state.latest_closed_month_key

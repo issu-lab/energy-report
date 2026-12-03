@@ -262,6 +262,30 @@ class ArchiveAndReportTests(unittest.TestCase):
         self.assertIn("🔄 Ricostruita da potenza", rendered.message)
         self.assertLess(rendered.message.index("💰 Costo totale"), rendered.message.index("⚠️ Da verificare"))
 
+    def test_html_report_contains_history_branding_and_plain_text_fallback(self):
+        previous = models.new_month(datetime(2026, 6, 15, tzinfo=UTC), 0.28, "EUR")
+        previous.measured_kwh = 160.0
+        previous.status = "closed"
+        record = self._closed_record()
+        rendered = report.render_monthly_report(
+            "Casa & Test",
+            record,
+            previous,
+            previous.total_kwh + record.total_kwh,
+            "it",
+            [previous, record],
+        )
+        self.assertIn("📊 Consumo: 183.65 kWh", rendered.message)
+        self.assertIsNotNone(rendered.html)
+        self.assertIn("Casa &amp; Test", rendered.html)
+        self.assertIn("Andamento dei consumi", rendered.html)
+        self.assertIn("Giu", rendered.html)
+        self.assertIn("Lug", rendered.html)
+        self.assertIn("Costo energia stimato", rendered.html)
+        self.assertIn("#F800FF", rendered.html)
+        self.assertIn("issu-lab-wordmark-nodus-magenta-high-resolution.png", rendered.html)
+        self.assertIn("https://github.com/issu-lab/energy-report", rendered.html)
+
 
 if __name__ == "__main__":
     unittest.main()

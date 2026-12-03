@@ -17,10 +17,11 @@
             },
             "reporting": {
                 "title": "Costo e report",
-                "description": "Scegli una singola entit\u00e0 di notifica. Sono supportati anche i gruppi di notifica.",
+                "description": "Scegli una destinazione di notifica standard e, facoltativamente, uno o pi\u00f9 destinatari gi\u00e0 configurati nell'integrazione SMTP di Home Assistant. Aggiungi o rimuovi gli indirizzi in SMTP, poi seleziona qui le entit\u00e0 corrispondenti.",
                 "data": {
                     "tariff": "Tariffa per kWh",
-                    "notification_target": "Destinazione notifiche"
+                    "notification_target": "Destinazione notifiche",
+                    "email_targets": "Destinatari e-mail (facoltativi)"
                 }
             },
             "test_notification": {
@@ -42,6 +43,7 @@
             "invalid_energy_sensor": "Seleziona un sensore energia compatibile.",
             "invalid_power_sensor": "Seleziona un sensore potenza compatibile.",
             "notification_target_not_found": "Seleziona un'entit\u00e0 di notifica disponibile.",
+            "email_targets_not_found": "Seleziona entit\u00e0 destinatario SMTP disponibili.",
             "notification_test_failed": "La notifica di prova non \u00e8 riuscita."
         },
         "abort": {
@@ -62,9 +64,10 @@
             },
             "settings": {
                 "title": "Impostazioni avanzate",
-                "description": "Le micro-anomalie entro la tolleranza configurata vengono incluse automaticamente e restano nella diagnostica. La protezione si interrompe dopo 0,50 kWh o 10 eventi nello stesso mese. Imposta la tolleranza a 0 per richiedere sempre la revisione.",
+                "description": "Scegli le entit\u00e0 destinatario SMTP che devono ricevere anche il report mensile HTML. Gli indirizzi e-mail devono essere prima aggiunti nell'integrazione SMTP di Home Assistant. Le micro-anomalie entro la tolleranza configurata vengono incluse automaticamente e restano nella diagnostica. La protezione si interrompe dopo 0,50 kWh o 10 eventi nello stesso mese. Imposta la tolleranza a 0 per richiedere sempre la revisione.",
                 "data": {
                     "notification_target": "Destinazione notifiche",
+                    "email_targets": "Destinatari e-mail (facoltativi)",
                     "max_power_kw": "Potenza massima plausibile (kW)",
                     "auto_accept_tolerance_kwh": "Tolleranza automatica micro-anomalie (kWh)",
                     "source_timeout_minutes": "Timeout sorgente (minuti)",

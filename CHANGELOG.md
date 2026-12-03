@@ -2,6 +2,14 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.0 - 2026-12-03
+
+- Added optional graphical HTML email reports through Home Assistant's native SMTP action.
+- Added multiple SMTP recipient selection during setup and from advanced settings.
+- Included monthly comparison, year-to-date chart, annual total and average, data quality and the energy-cost disclaimer in email reports.
+- Extended test delivery and the send-or-resend button to every configured email recipient.
+- Updated Energy Report graphics, brand icons and social preview to the approved iSSU / Nodus Magenta `#F800FF` accent.
+
 ## 1.0.4 - 2026-11-21
 
 - Added a configurable 0.050 kWh automatic tolerance for isolated micro-anomalies.

@@ -2,7 +2,7 @@
 
 ## Boundary
 
-Energy Report is a calculated Home Assistant device integration. It consumes states from existing sensor entities and targets one existing Home Assistant `notify` entity or group through `notify.send_message`. It does not communicate directly with meters, Shelly devices, brokers or cloud APIs.
+Energy Report is a calculated Home Assistant device integration. It consumes states from existing sensor entities and targets one existing Home Assistant `notify` entity or group through `notify.send_message`. It can additionally target one or more recipient entities from Home Assistant's SMTP integration through `smtp.send_message`. It does not own SMTP credentials and does not communicate directly with meters, Shelly devices, brokers or cloud APIs.
 
 Each config entry owns one controller, one versioned ledger, one stable archive directory and one set of entities. Entries never aggregate or mutate each other's data.
 
@@ -14,7 +14,7 @@ Each config entry owns one controller, one versioned ledger, one stable archive 
 - `source.py` contains cumulative delta and power integration decisions.
 - `archive.py` owns atomic annual CSV output and transactional import validation.
 - `http.py` exposes authenticated, config-entry-scoped annual CSV downloads.
-- `report.py` renders provider-neutral plain-text reports.
+- `report.py` renders provider-neutral plain-text reports and email-client-friendly HTML reports.
 - `sensor.py`, `number.py` and `button.py` expose native Home Assistant entities.
 - `diagnostics.py` returns non-sensitive operational evidence.
 
@@ -35,6 +35,7 @@ The internal ledger, not the device lifetime counter, is authoritative for month
 - Dual-source fallback cannot also consume the cumulative delta spanning the same outage.
 - Closed months are immutable.
 - Notification failure never blocks storage or CSV finalization.
+- SMTP recipients are native Home Assistant entities; Energy Report never stores SMTP credentials or unchecked free-text addresses.
 - An overdue close is recovered at startup and is idempotent.
 - Import validates the complete file before changing in-memory state.
 - Identical imported months are idempotently ignored.

@@ -55,6 +55,21 @@ class PackageTests(unittest.TestCase):
             "Anomalies to review",
         )
 
+    def test_native_smtp_email_delivery_is_configurable(self):
+        config_flow = (INTEGRATION / "config_flow.py").read_text()
+        controller = (INTEGRATION / "controller.py").read_text()
+        report = (INTEGRATION / "report.py").read_text()
+        strings = json.loads((INTEGRATION / "strings.json").read_text())
+        self.assertIn('integration="smtp"', config_flow)
+        self.assertIn("multiple=True", config_flow)
+        self.assertIn('"smtp",\n                "send_message"', controller)
+        self.assertIn('target={"entity_id": targets}', controller)
+        self.assertIn("html", report)
+        self.assertIn(
+            "email_targets",
+            strings["config"]["step"]["reporting"]["data"],
+        )
+
     def test_no_site_specific_entities_or_recipients(self):
         source = "\n".join(path.read_text() for path in INTEGRATION.glob("*.py"))
         for forbidden in ("shellyem_244cab", "6358993249", "notify.telegram", "sensor.shelly"):
@@ -130,6 +145,17 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(png_size(assets / "energy-report-social-preview.png"), (1280, 640))
         self.assertEqual(png_size(INTEGRATION / "brand" / "icon.png"), (256, 256))
         self.assertEqual(png_size(INTEGRATION / "brand" / "icon@2x.png"), (512, 512))
+
+    def test_visual_sources_use_the_approved_brand_accent(self):
+        sources = "\n".join(
+            path.read_text() for path in (ROOT / "source").glob("*.svg")
+        )
+        self.assertIn("#F800FF", sources)
+        self.assertNotIn("#D94DFF", sources)
+        self.assertNotIn("issu-brand-light-crop.png", sources)
+        self.assertNotIn("issu-brand-dark-crop.png", sources)
+        self.assertTrue((ROOT / "source" / "issu-wordmark.svg").is_file())
+        self.assertTrue((ROOT / "source" / "issu-wordmark-white.svg").is_file())
 
     def test_canonical_footer_assets_are_unchanged(self):
         assets = ROOT / "assets"
