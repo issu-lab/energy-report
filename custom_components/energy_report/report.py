@@ -219,8 +219,11 @@ def _render_monthly_html(
     if difference is not None:
         comparison = f"{difference:+.2f} kWh"
         if percentage is not None:
-            comparison += f" · {percentage:+.1f}%"
-        comparison += f" {labels['compared']}"
+            percentage_text = f"{percentage:+.1f}"
+            comparison = (percentage_text.replace(".", ",") if italian else percentage_text) + "%"
+        if previous is not None:
+            month = month_names[previous.month - 1]
+            comparison += f" rispetto a {month}" if italian else f" compared with {month}"
     warning_parts = []
     if record.unknown_seconds > 0:
         warning_parts.append(f"{record.unknown_seconds / 60:.0f} min")
@@ -238,20 +241,20 @@ def _render_monthly_html(
 <div style="margin:0;padding:24px 8px;background:#f8f6fa;font-family:Arial,Helvetica,sans-serif;color:#252232;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:22px;overflow:hidden;">
     <tr><td bgcolor="#7130a0" style="padding:28px 30px 24px;color:#ffffff;background-color:#7130a0;background-image:linear-gradient(135deg,#332048 0%,#7130a0 58%,#b43792 100%);">
-      <table role="presentation" width="100%"><tr><td style="color:#ffffff;font-size:14px;font-weight:500;">&#x25E0;&nbsp; Energy Report</td><td style="color:#ffffff;text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong style="color:#ffffff;">{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
+      <table role="presentation" width="100%"><tr><td style="color:#ffffff;font-size:14px;font-weight:500;"><span aria-hidden="true" style="display:inline-block;width:20px;height:10px;border:2px solid #fff;border-bottom:0;border-radius:20px 20px 0 0;text-align:center;vertical-align:middle;"><span style="display:inline-block;width:10px;height:5px;border:2px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;vertical-align:top;margin-top:3px;"></span></span>&nbsp;&nbsp; Energy Report</td><td style="color:#ffffff;text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong style="color:#ffffff;">{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
       <h1 style="margin:34px 0 5px;color:#ffffff;font-size:24px;line-height:1.2;font-weight:500;">{labels['heading']}</h1>
       <p style="margin:0;font-size:14px;opacity:.85;">{labels['summary']} · {escape(name)}</p>
     </td></tr>
     <tr><td style="padding:28px 30px 30px;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
-        <td width="49%" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed;"><tr>
+        <td  valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
           <div style="font-size:12px;color:#6f6878;">{labels['energy']}</div><div style="margin-top:7px;font-size:27px;font-weight:500;line-height:1.1;">{display_number(record.total_kwh)}&nbsp;<span>kWh</span></div><div style="margin-top:6px;color:#8a347a;font-size:12px;">{comparison}</div>
-        </td><td width="2%"></td>
-        <td width="49%" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
-          <div style="font-size:12px;color:#6f6878;">{labels['cost']}</div><div style="margin-top:7px;font-size:27px;font-weight:500;line-height:1.1;">{display_number(record.cost)}&nbsp;<span>{currency}</span></div><div style="margin-top:6px;color:#8a347a;font-size:12px;">{labels['tariff']} {display_number(record.tariff_per_kwh, 4).rstrip("0").rstrip(",.")} {escape(record.currency)}/kWh</div>
+        </td><td width="14" style="width:14px;min-width:14px;font-size:1px;">&nbsp;</td>
+        <td  valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
+          <div style="font-size:12px;color:#6f6878;">{labels['cost']}</div><div style="margin-top:7px;font-size:27px;font-weight:500;line-height:1.1;">{display_number(record.cost)}&nbsp;<span>{currency}</span></div><div style="margin-top:6px;color:#8a347a;font-size:12px;">{labels['tariff']} {display_number(record.tariff_per_kwh, 4).rstrip("0").rstrip(",.")} {currency}/kWh</div>
         </td>
       </tr></table>
-      <h2 style="margin:28px 0 4px;font-size:17px;">{labels['trend']}</h2><p style="margin:0 0 18px;color:#766f7d;font-size:12px;">{labels['trend_note']}</p>
+      <h2 style="margin:28px 0 4px;font-size:16px;font-weight:500;">{labels['trend']}</h2><p style="margin:0 0 18px;color:#766f7d;font-size:12px;">{labels['trend_note']}</p>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">{chart_rows}</table>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;background:#f8f6f9;border-radius:14px;"><tr>
         <td width="50%" style="padding:15px 17px;"><span style="display:block;color:#786f80;font-size:11px;">{labels['annual']}</span><strong style="display:block;margin-top:5px;font-size:18px;">{annual_kwh:.2f} kWh</strong></td>
