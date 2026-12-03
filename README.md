@@ -24,7 +24,7 @@ Energy Report creates a resilient energy ledger from an existing cumulative ener
 | **Recommended for production** | ✅ Yes |
 | **Setup difficulty** | 🟢 Beginner |
 | **Documentation** | ✅ Complete |
-| **Current version** | `1.1.3` |
+| **Current version** | `1.1.4` |
 | **Minimum Home Assistant** | 2026.11.0 |
 | **Local tests** | ✅ 41 tests |
 | **Import and export validation** | ✅ Complete |

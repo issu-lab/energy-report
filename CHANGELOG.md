@@ -2,6 +2,11 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.4 - 2026-12-03
+
+- Adapted the monthly email layout for narrow screens with stacked summary cards.
+- Refined summary spacing, the header mark, and localized comparison and tariff captions.
+
 ## 1.1.3 - 2026-12-03
 
 - Updated the email report layout and added a consumption color scale from green to violet.
