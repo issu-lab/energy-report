@@ -62,6 +62,24 @@ def _email_selector() -> selector.EntitySelector:
     )
 
 
+def _notification_target_exists(hass, entity_id: str) -> bool:
+    """Return whether a notify entity exists in state or the registry."""
+    if not isinstance(entity_id, str) or not entity_id.startswith("notify."):
+        return False
+    registry = er.async_get(hass)
+    return (
+        hass.states.get(entity_id) is not None
+        or registry.async_get(entity_id) is not None
+    )
+
+
+def _notification_targets_exist(hass, entity_ids: list[str]) -> bool:
+    """Validate every selected notify entity."""
+    return bool(entity_ids) and all(
+        _notification_target_exists(hass, entity_id) for entity_id in entity_ids
+    )
+
+
 def _number(minimum: float, maximum: float, step: float = 0.1):
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
@@ -126,10 +144,12 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             target = user_input[CONF_NOTIFICATION_TARGET]
-            if not self._notification_target_exists(target):
+            if not _notification_target_exists(self.hass, target):
                 errors[CONF_NOTIFICATION_TARGET] = "notification_target_not_found"
             email_targets = user_input.get(CONF_EMAIL_TARGETS, [])
-            if email_targets and not self._notification_targets_exist(email_targets):
+            if email_targets and not _notification_targets_exist(
+                self.hass, email_targets
+            ):
                 errors[CONF_EMAIL_TARGETS] = "email_targets_not_found"
             else:
                 if not errors:
@@ -257,20 +277,6 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             and state.attributes.get(ATTR_DEVICE_CLASS) == device_class
             and state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) in units
             and state.attributes.get("state_class") in expected_state_classes
-        )
-
-    def _notification_target_exists(self, entity_id: str) -> bool:
-        if not isinstance(entity_id, str) or not entity_id.startswith("notify."):
-            return False
-        registry = er.async_get(self.hass)
-        return (
-            self.hass.states.get(entity_id) is not None
-            or registry.async_get(entity_id) is not None
-        )
-
-    def _notification_targets_exist(self, entity_ids: list[str]) -> bool:
-        return bool(entity_ids) and all(
-            self._notification_target_exists(entity_id) for entity_id in entity_ids
         )
 
     @staticmethod
@@ -404,13 +410,11 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             target = user_input.get(OPT_NOTIFICATION_TARGET)
-            if not target or not EnergyReportConfigFlow._notification_target_exists(
-                self, target
-            ):
+            if not target or not _notification_target_exists(self.hass, target):
                 errors[OPT_NOTIFICATION_TARGET] = "notification_target_not_found"
             email_targets = user_input.get(OPT_EMAIL_TARGETS, [])
-            if email_targets and not EnergyReportConfigFlow._notification_targets_exist(
-                self, email_targets
+            if email_targets and not _notification_targets_exist(
+                self.hass, email_targets
             ):
                 errors[OPT_EMAIL_TARGETS] = "email_targets_not_found"
             else:

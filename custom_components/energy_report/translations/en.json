@@ -64,7 +64,7 @@
             },
             "settings": {
                 "title": "Advanced settings",
-                "description": "Choose any SMTP recipient entities that should also receive the monthly HTML report. Add email addresses in the Home Assistant SMTP integration first. Micro-anomalies at or below the configured tolerance are included automatically and retained in diagnostics. The safeguard stops after 0.50 kWh or 10 events in one month. Set the tolerance to 0 to require review for every anomaly.",
+                "description": "Choose any SMTP recipient entities that should also receive the monthly HTML report. To add another address, first open Settings > Devices & services > SMTP > Add recipient; Home Assistant creates one selectable notify entity for each address. Then return here and select one or more recipients. Micro-anomalies at or below the configured tolerance are included automatically and retained in diagnostics. The safeguard stops after 0.50 kWh or 10 events in one month. Set the tolerance to 0 to require review for every anomaly.",
                 "data": {
                     "notification_target": "Notification destination",
                     "email_targets": "Email recipients (optional)",
@@ -123,6 +123,7 @@
         },
         "error": {
             "notification_target_not_found": "Select an available notification entity.",
+            "email_targets_not_found": "Select available SMTP recipient entities.",
             "notification_test_failed": "The test notification failed.",
             "history_import_invalid": "The CSV is invalid or unsupported.",
             "history_invalid_headers": "The CSV columns do not match the documented schema.",

@@ -69,6 +69,23 @@ class PackageTests(unittest.TestCase):
             "email_targets",
             strings["config"]["step"]["reporting"]["data"],
         )
+        self.assertGreaterEqual(
+            len(
+                re.findall(
+                    r"_notification_targets_exist\(\s*self\.hass, email_targets",
+                    config_flow,
+                )
+            ),
+            2,
+        )
+        self.assertNotIn(
+            "EnergyReportConfigFlow._notification_targets_exist",
+            config_flow,
+        )
+        self.assertIn(
+            "email_targets_not_found",
+            strings["options"]["error"],
+        )
 
     def test_no_site_specific_entities_or_recipients(self):
         source = "\n".join(path.read_text() for path in INTEGRATION.glob("*.py"))

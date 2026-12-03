@@ -2,6 +2,12 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.1 - 2026-12-03
+
+- Fixed a `500 Internal Server Error` when saving advanced settings with one or more SMTP recipients selected.
+- Clarified that additional email addresses must first be added as recipients in Home Assistant's SMTP integration.
+- Added the missing localized validation error for unavailable SMTP recipient entities.
+
 ## 1.1.0 - 2026-12-03
 
 - Added optional graphical HTML email reports through Home Assistant's native SMTP action.

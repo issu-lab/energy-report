@@ -64,7 +64,7 @@
             },
             "settings": {
                 "title": "Impostazioni avanzate",
-                "description": "Scegli le entit\u00e0 destinatario SMTP che devono ricevere anche il report mensile HTML. Gli indirizzi e-mail devono essere prima aggiunti nell'integrazione SMTP di Home Assistant. Le micro-anomalie entro la tolleranza configurata vengono incluse automaticamente e restano nella diagnostica. La protezione si interrompe dopo 0,50 kWh o 10 eventi nello stesso mese. Imposta la tolleranza a 0 per richiedere sempre la revisione.",
+                "description": "Scegli le entit\u00e0 destinatario SMTP che devono ricevere anche il report mensile HTML. Per aggiungere un altro indirizzo, apri prima Impostazioni > Dispositivi e servizi > SMTP > Aggiungi destinatario; Home Assistant crea un'entit\u00e0 notify selezionabile per ogni indirizzo. Poi torna qui e scegli uno o pi\u00f9 destinatari. Le micro-anomalie entro la tolleranza configurata vengono incluse automaticamente e restano nella diagnostica. La protezione si interrompe dopo 0,50 kWh o 10 eventi nello stesso mese. Imposta la tolleranza a 0 per richiedere sempre la revisione.",
                 "data": {
                     "notification_target": "Destinazione notifiche",
                     "email_targets": "Destinatari e-mail (facoltativi)",
@@ -123,6 +123,7 @@
         },
         "error": {
             "notification_target_not_found": "Seleziona un'entit\u00e0 di notifica disponibile.",
+            "email_targets_not_found": "Seleziona entit\u00e0 destinatario SMTP disponibili.",
             "notification_test_failed": "La notifica di prova non \u00e8 riuscita.",
             "history_import_invalid": "Il CSV non \u00e8 valido o non \u00e8 supportato.",
             "history_invalid_headers": "Le colonne del CSV non corrispondono allo schema documentato.",
