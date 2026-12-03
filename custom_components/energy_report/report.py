@@ -238,19 +238,27 @@ def _render_monthly_html(
         else ""
     )
     return f"""
-<div style="margin:0;padding:24px 8px;background:#f8f6fa;font-family:Arial,Helvetica,sans-serif;color:#252232;">
+<style>
+@media only screen and (max-width: 520px) {{
+  .er-wrapper {{ padding: 12px 0 !important; }}
+  .er-section {{ padding-left: 20px !important; padding-right: 20px !important; }}
+  .er-metric {{ display: block !important; width: auto !important; }}
+  .er-metric-gap {{ display: block !important; width: auto !important; height: 12px !important; }}
+}}
+</style>
+<div class="er-wrapper" style="margin:0;padding:24px 8px;background:#f8f6fa;font-family:Arial,Helvetica,sans-serif;color:#252232;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:22px;overflow:hidden;">
-    <tr><td bgcolor="#7130a0" style="padding:28px 30px 24px;color:#ffffff;background-color:#7130a0;background-image:linear-gradient(135deg,#332048 0%,#7130a0 58%,#b43792 100%);">
+    <tr><td class="er-section" bgcolor="#7130a0" style="padding:28px 30px 24px;color:#ffffff;background-color:#7130a0;background-image:linear-gradient(135deg,#332048 0%,#7130a0 58%,#b43792 100%);">
       <table role="presentation" width="100%"><tr><td style="color:#ffffff;font-size:14px;font-weight:500;"><span aria-hidden="true" style="display:inline-block;width:20px;height:10px;border:2px solid #fff;border-bottom:0;border-radius:20px 20px 0 0;text-align:center;vertical-align:middle;"><span style="display:inline-block;width:10px;height:5px;border:2px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;vertical-align:top;margin-top:3px;"></span></span>&nbsp;&nbsp; Energy Report</td><td style="color:#ffffff;text-align:right;font-size:12px;line-height:1.5;">{labels['monthly']}<br><strong style="color:#ffffff;">{month_names[record.month - 1].capitalize()} {record.year}</strong></td></tr></table>
       <h1 style="margin:34px 0 5px;color:#ffffff;font-size:24px;line-height:1.2;font-weight:500;">{labels['heading']}</h1>
       <p style="margin:0;font-size:14px;opacity:.85;">{labels['summary']} · {escape(name)}</p>
     </td></tr>
-    <tr><td style="padding:28px 30px 30px;">
+    <tr><td class="er-section" style="padding:28px 30px 30px;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed;"><tr>
-        <td  valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
+        <td class="er-metric" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
           <div style="font-size:12px;color:#6f6878;">{labels['energy']}</div><div style="margin-top:7px;font-size:27px;font-weight:500;line-height:1.1;">{display_number(record.total_kwh)}&nbsp;<span>kWh</span></div><div style="margin-top:6px;color:#8a347a;font-size:12px;">{comparison}</div>
-        </td><td width="14" style="width:14px;min-width:14px;font-size:1px;">&nbsp;</td>
-        <td  valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
+        </td><td class="er-metric-gap" width="14" style="width:14px;min-width:14px;font-size:1px;">&nbsp;</td>
+        <td class="er-metric" valign="top" style="padding:17px 18px;background:#f5f1f8;border-radius:14px;">
           <div style="font-size:12px;color:#6f6878;">{labels['cost']}</div><div style="margin-top:7px;font-size:27px;font-weight:500;line-height:1.1;">{display_number(record.cost)}&nbsp;<span>{currency}</span></div><div style="margin-top:6px;color:#8a347a;font-size:12px;">{labels['tariff']} {display_number(record.tariff_per_kwh, 4).rstrip("0").rstrip(",.")} {currency}/kWh</div>
         </td>
       </tr></table>
@@ -267,7 +275,7 @@ def _render_monthly_html(
         <tr><td style="padding:6px 0;color:#746d7a;">{labels['quality']}</td><td style="padding:6px 0;text-align:right;font-weight:bold;color:#267151;">● {quality}</td></tr>
       </table>
     </td></tr>
-    <tr><td style="padding:18px 30px 22px;background:#f7f4f8;color:#756e7c;font-size:11px;line-height:1.5;">
+    <tr><td class="er-section" style="padding:18px 30px 22px;background:#f7f4f8;color:#756e7c;font-size:11px;line-height:1.5;">
       <strong style="color:#4c4652;">Energy Report</strong> {labels['disclaimer']}{diagnostic_note}
       <div style="margin-top:18px;padding-top:17px;border-top:1px solid #e4dfe7;text-align:center;"><a href="{GITHUB_URL}" style="text-decoration:none;"><img src="{LOGO_URL}" width="168" alt="iSSU Lab" style="display:inline-block;width:168px;max-width:46%;height:auto;border:0;"></a></div>
     </td></tr>
