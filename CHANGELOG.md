@@ -2,6 +2,10 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.2 - 2026-12-03
+
+- Fixed SMTP delivery from test notifications and the send-or-resend button by passing recipient entity IDs through Home Assistant's service data contract.
+
 ## 1.1.1 - 2026-12-03
 
 - Fixed a `500 Internal Server Error` when saving advanced settings with one or more SMTP recipients selected.

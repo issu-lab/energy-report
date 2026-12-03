@@ -500,11 +500,11 @@ class EnergyReportController:
                 "smtp",
                 "send_message",
                 {
+                    "entity_id": targets,
                     "title": rendered.title,
                     "message": rendered.message,
                     "html": rendered.html,
                 },
-                target={"entity_id": targets},
                 blocking=True,
             )
             return True

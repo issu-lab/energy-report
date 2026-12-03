@@ -63,7 +63,10 @@ class PackageTests(unittest.TestCase):
         self.assertIn('integration="smtp"', config_flow)
         self.assertIn("multiple=True", config_flow)
         self.assertIn('"smtp",\n                "send_message"', controller)
-        self.assertIn('target={"entity_id": targets}', controller)
+        self.assertIn('"entity_id": targets', controller)
+        self.assertNotIn('target={"entity_id": targets}', controller)
+        self.assertIn('"entity_id": email_targets', config_flow)
+        self.assertNotIn('target={"entity_id": email_targets}', config_flow)
         self.assertIn("html", report)
         self.assertIn(
             "email_targets",

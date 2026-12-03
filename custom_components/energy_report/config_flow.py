@@ -193,11 +193,11 @@ class EnergyReportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "smtp",
                             "send_message",
                             {
+                                "entity_id": email_targets,
                                 "title": rendered.title,
                                 "message": rendered.message,
                                 "html": rendered.html,
                             },
-                            target={"entity_id": email_targets},
                             blocking=True,
                         )
                 except Exception:
