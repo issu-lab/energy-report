@@ -410,7 +410,7 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             target = user_input.get(OPT_NOTIFICATION_TARGET)
-            if not target or not _notification_target_exists(self.hass, target):
+            if target and not _notification_target_exists(self.hass, target):
                 errors[OPT_NOTIFICATION_TARGET] = "notification_target_not_found"
             email_targets = user_input.get(OPT_EMAIL_TARGETS, [])
             if email_targets and not _notification_targets_exist(
@@ -419,15 +419,12 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
                 errors[OPT_EMAIL_TARGETS] = "email_targets_not_found"
             else:
                 if not errors:
-                    return self.async_create_entry(title="", data=user_input)
+                    return self.async_create_entry(
+                        title="", data={**user_input, OPT_NOTIFICATION_TARGET: target or None}
+                    )
         current_target = self.config_entry.options.get(
             OPT_NOTIFICATION_TARGET,
             self.config_entry.data.get(CONF_NOTIFICATION_TARGET),
-        )
-        notification_key = (
-            vol.Required(OPT_NOTIFICATION_TARGET, default=current_target)
-            if current_target
-            else vol.Required(OPT_NOTIFICATION_TARGET)
         )
         current_email_targets = self.config_entry.options.get(
             OPT_EMAIL_TARGETS,
@@ -435,9 +432,9 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
         )
         return self.async_show_form(
             step_id="settings",
-            data_schema=vol.Schema(
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(
                 {
-                    notification_key: _notification_selector(),
+                    vol.Optional(OPT_NOTIFICATION_TARGET): _notification_selector(),
                     vol.Optional(
                         OPT_EMAIL_TARGETS,
                         default=current_email_targets,
@@ -459,7 +456,7 @@ class EnergyReportOptionsFlow(config_entries.OptionsFlow):
                         default=self._current(OPT_REPORT_HOUR),
                     ): _number(0, 23, 1),
                 }
-            ),
+            ), {OPT_NOTIFICATION_TARGET: current_target} if current_target else {}),
             errors=errors,
         )
 

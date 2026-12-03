@@ -451,7 +451,7 @@ class EnergyReportController:
                     },
                     blocking=True,
                 )
-            else:
+            elif OPT_NOTIFICATION_TARGET not in self.entry.options:
                 # Compatibility path for config entries created before version 2.
                 service_ref = self.entry.options.get(
                     OPT_NOTIFICATION_SERVICE,
