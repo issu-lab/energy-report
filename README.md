@@ -24,7 +24,7 @@ Energy Report creates a resilient energy ledger from an existing cumulative ener
 | **Recommended for production** | ✅ Yes |
 | **Setup difficulty** | 🟢 Beginner |
 | **Documentation** | ✅ Complete |
-| **Current version** | `1.1.5` |
+| **Current version** | `1.1.6` |
 | **Minimum Home Assistant** | 2026.11.0 |
 | **Local tests** | ✅ 41 tests |
 | **Import and export validation** | ✅ Complete |
@@ -213,22 +213,9 @@ When SMTP recipients are selected, the same monthly close also produces a respon
 
 ### Example email report
 
-**Energy Report · Example Home · March 2026**
+This preview uses the actual email template with a fictional instance and figures.
 
-The instance name and all figures below are fictional.
-
-| Energy consumed | Estimated energy cost |
-|---|---|
-| 180.00 kWh | €43.20 |
-| −10.0% compared with February | Tariff: €0.24/kWh |
-
-| Month | Consumption |
-|---|---|
-| January | 🟣 240.00 kWh |
-| February | 🟡 200.00 kWh |
-| March | 🟢 180.00 kWh |
-
-The HTML email displays these values as colored bars, from green for the lowest month to violet for the highest. The year-to-date total is **620.00 kWh**, the monthly average is **206.67 kWh**, and data coverage for March is **100%**.
+![Energy Report email example showing the monthly summary and colored consumption bars](assets/energy-report-email-example.png)
 
 ### Example compact text report
 
