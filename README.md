@@ -1,4 +1,8 @@
-![Energy Report](assets/energy-report-banner-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/issu-lab/energy-report/main/assets/energy-report-banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/issu-lab/energy-report/main/assets/energy-report-banner-light.png">
+  <img src="https://raw.githubusercontent.com/issu-lab/energy-report/main/assets/energy-report-banner-light.png" alt="Energy Report" width="100%">
+</picture>
 
 <div align="center">
 

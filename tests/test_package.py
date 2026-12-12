@@ -112,11 +112,10 @@ class PackageTests(unittest.TestCase):
 
     def test_readme_uses_marketplace_safe_images_and_destinations(self):
         readme = (ROOT / "README.md").read_text()
-        self.assertTrue(
-            readme.startswith(
-                "![Energy Report](assets/energy-report-banner-light.png)"
-            )
-        )
+        self.assertTrue(readme.startswith("<picture>"))
+        base = "https://raw.githubusercontent.com/issu-lab/energy-report/main/assets"
+        self.assertIn(f'srcset="{base}/energy-report-banner-dark.png"', readme)
+        self.assertIn(f'<img src="{base}/energy-report-banner-light.png"', readme)
         self.assertIn(
             '<img src="https://raw.githubusercontent.com/issu-lab/energy-report/main/assets/issu-open-homelab-badge.png"',
             readme,
@@ -128,7 +127,6 @@ class PackageTests(unittest.TestCase):
         local_html_images = re.findall(r'<img\s+src="assets/[^\"]+"', readme)
         self.assertEqual(local_html_images, [])
         self.assertIn('width="480"', readme)
-        self.assertNotIn("<picture>", readme)
 
     def test_readme_report_example_is_english(self):
         readme = (ROOT / "README.md").read_text()
