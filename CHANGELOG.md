@@ -2,6 +2,11 @@
 
 All notable changes to Energy Report are documented here.
 
+## 1.1.7
+
+- Ship the updated Home Assistant integration icon in both supported sizes.
+- Refresh the repository banner, footer badge and social card.
+
 ## 1.1.4 - 2026-12-03
 
 - Adapted the monthly email layout for narrow screens with stacked summary cards.
